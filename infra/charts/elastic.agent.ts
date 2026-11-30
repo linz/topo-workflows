@@ -10,7 +10,8 @@ import {
   ElasticAgentAgentEngine,
 } from './imports/elastic-agent/elastic.agent.ts';
 
-const appVersion = '9.3.1';
+// Elasticsearch server version is 9.3.1, patch release variation between server and agent is supported
+const appVersion = '9.3.8';
 
 export interface ElasticAgentProps {
   fleetUrl: string;
@@ -26,7 +27,7 @@ export class ElasticAgent extends Chart {
     });
 
     // https://www.elastic.co/docs/reference/fleet/example-kubernetes-fleet-managed-agent-helm
-    // Most of the values taken from https://github.com/elastic/elastic-agent/blob/v9.3.1/deploy/kubernetes/elastic-agent-managed-kubernetes.yaml
+    // Most of the values taken from https://github.com/elastic/elastic-agent/blob/v9.3.8/deploy/kubernetes/elastic-agent-managed-kubernetes.yaml
     new Elasticagent(this, 'elastic-agent', {
       namespace: monitoringNamespace.name,
       values: {
