@@ -39,19 +39,19 @@ export interface ArgoWorkflowsProps {
 }
 
 /**
- * This is the version of the Helm chart for Argo Workflows https://github.com/argoproj/argo-helm/blob/0ec0b3a73be5e47c7cd6ca6ab188105885798914/charts/argo-workflows/Chart.yaml#L6
+ * This is the version of the Helm chart for Argo Workflows https://github.com/argoproj/argo-helm/blob/098e5594aa82f1acb036fbbe5434766fced2eb4f/charts/argo-workflows/Chart.yaml#L6
  *
  * (Do not mix up with Argo Workflows application version)
  */
-const chartVersion = '2.0.15';
+const chartVersion = '2.0.19';
 
 /**
  * This is the version of Argo Workflows for the `chartVersion` we're using
- * https://github.com/argoproj/argo-helm/blob/0ec0b3a73be5e47c7cd6ca6ab188105885798914/charts/argo-workflows/Chart.yaml#L2
+ * https://github.com/argoproj/argo-helm/blob/098e5594aa82f1acb036fbbe5434766fced2eb4f/charts/argo-workflows/Chart.yaml#L2
  *
  * After changing it, run `scripts/bump-argo-versions.sh`
  */
-const appVersion = 'v4.1.6';
+const appVersion = 'v4.1.7';
 
 export class ArgoWorkflows extends Chart {
   constructor(scope: Construct, id: string, props: ArgoWorkflowsProps & ChartProps) {
