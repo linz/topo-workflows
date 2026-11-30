@@ -128,6 +128,8 @@ jobs:
           npx cdk8s synth
           # nb: kubectl diff - is somewhat dangerous as it dumps out secrets in plain text
           # so it should not be used in this pipeline
+        env:
+          NODE_ENV: production
 
       # TODO use a --prune and --applyset to remove unused objects
       - name: (CDK8s) Deploy

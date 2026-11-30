@@ -24,9 +24,12 @@ import { fetchSsmParameters } from './util/ssm.ts';
 
 const app = new App();
 
+/** CI sets `NODE_ENV=production` when deploying to the production cluster */
+const isProduction = process.env['NODE_ENV'] === 'production';
+
 async function main(): Promise<void> {
   // Get cloudformation outputs
-  const [clusterCfnOutputs, argoDbCfnOutputs, ssmConfig, clusterConfig] = await Promise.all([
+  const [clusterCfnOutputs, argoDbCfnOutputs, ssmConfig, otelConfig, clusterConfig] = await Promise.all([
     getCfnOutputs(ClusterName),
     getCfnOutputs(ArgoDbInstanceName),
     fetchSsmParameters({
@@ -53,11 +56,14 @@ async function main(): Promise<void> {
       // Elastic Agent Fleet
       elasticFleetUrl: '/eks/elastic/fleetUrl',
       elasticFleetToken: '/eks/elastic/fleetToken',
-
-      // Open Telemetry
-      otelExporterOtlpEndpoint: '/eks/otel/exporterOtlpEndpoint',
-      otelExporterOtlpHeaders: '/eks/otel/exporterOtlpHeaders',
     }),
+    // Open Telemetry exporter, the SSM parameters only exist in production
+    isProduction
+      ? fetchSsmParameters({
+          otelExporterOtlpEndpoint: '/eks/otel/exporterOtlpEndpoint',
+          otelExporterOtlpHeaders: '/eks/otel/exporterOtlpHeaders',
+        })
+      : undefined,
     describeCluster(ClusterName),
   ]);
   const cfnOutputs = { ...clusterCfnOutputs, ...argoDbCfnOutputs };
@@ -136,13 +142,17 @@ async function main(): Promise<void> {
           ROLE_ARN: ssmConfig.s3BatchRestoreRoleArn,
         },
       },
-      {
-        name: 'otel-exporter',
-        data: {
-          OTEL_EXPORTER_OTLP_ENDPOINT: ssmConfig.otelExporterOtlpEndpoint,
-          OTEL_EXPORTER_OTLP_HEADERS: ssmConfig.otelExporterOtlpHeaders,
-        },
-      },
+      ...(otelConfig
+        ? [
+            {
+              name: 'otel-exporter',
+              data: {
+                OTEL_EXPORTER_OTLP_ENDPOINT: otelConfig.otelExporterOtlpEndpoint,
+                OTEL_EXPORTER_OTLP_HEADERS: otelConfig.otelExporterOtlpHeaders,
+              },
+            },
+          ]
+        : []),
     ],
   });
 
