@@ -18,7 +18,7 @@ on:
         type: boolean
         default: false
       basemaps_import:
-        description: 'Submit a Basemaps import for each published RGB 2193 dataset with basemaps_category in its parameters file'
+        description: 'Submit a Basemaps import for each published RGB dataset with basemaps_category in its parameters file'
         required: false
         type: boolean
         default: false
@@ -242,8 +242,8 @@ jobs:
               echo "Skipping $file: no basemaps_category"
               continue
             fi
-            if [[ ! "$target" =~ /rgb/2193/?$ ]]; then
-              echo "Skipping $file: $target is not RGB 2193"
+            if [[ ! "$target" =~ /rgb/[0-9]+/?$ ]]; then
+              echo "Skipping $file: $target is not RGB"
               continue
             fi
             cutline=()
