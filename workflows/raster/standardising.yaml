@@ -361,6 +361,22 @@ spec:
           - 'nz-imagery'
           - 'nz-elevation'
           - 'nz-coastal'
+      - name: basemaps_category
+        description: 'Basemaps category to import into after publishing to the ODR (nz-imagery RGB only), empty for no Basemaps import'
+        value: ''
+        enum:
+          - ''
+          - 'Rural Aerial Photos'
+          - 'Urban Aerial Photos'
+          - 'Scanned Aerial Imagery'
+          - 'Satellite Imagery'
+          - 'Event'
+      - name: basemaps_individual
+        description: 'Basemaps import as a standalone layer (individual) or into the aerial map (combined)'
+        value: 'individual'
+        enum:
+          - 'individual'
+          - 'combined'
   templateDefaults:
     container:
       imagePullPolicy: Always
@@ -706,6 +722,10 @@ spec:
                   value: '{{=sprig.trim(workflow.parameters.ticket)}}'
                 - name: odr_url
                   value: '{{=sprig.trim(workflow.parameters.odr_url)}}'
+                - name: basemaps_category
+                  value: '{{workflow.parameters.basemaps_category}}'
+                - name: basemaps_individual
+                  value: '{{workflow.parameters.basemaps_individual}}'
             depends: '(stac-validate-all.Succeeded || stac-validate-only-updated.Succeeded) && create-config'
 
       outputs:

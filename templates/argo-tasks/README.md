@@ -191,6 +191,8 @@ List files in a location that end with `manifest.json`:
 Template for Formatting and Pushing STAC Collections to Github
 See <https://github.com/linz/argo-tasks#stac-github-import>
 
+Optional `basemaps_category` and `basemaps_individual` are written to the parameters file for the Publish GitHub Action to submit a Basemaps import.
+
 ### Template usage
 
 ```yaml
