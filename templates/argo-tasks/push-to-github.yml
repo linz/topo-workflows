@@ -35,12 +35,12 @@ spec:
             description: --no-clobber Skip overwriting existing files. --force Overwrite all files. --force-no-clobber Overwrite only changed files, skip unchanged files.
 
           - name: basemaps_category
-            description: Basemaps import category for the Publish GitHub Action, empty for no Basemaps import
+            description: Basemaps import category for the Publish GitHub Action, "auto" from the STAC collection, empty for no Basemaps import
             default: ''
 
           - name: basemaps_individual
-            description: Basemaps import as a standalone layer (individual) or into the aerial map (combined)
-            default: 'individual'
+            description: Basemaps import as a standalone layer (individual) or into the aerial map (combined), "auto" from the STAC collection and aerial map
+            default: 'auto'
 
       container:
         image: '019359803926.dkr.ecr.ap-southeast-2.amazonaws.com/argo-tasks:{{=sprig.trim(inputs.parameters.version_argo_tasks)}}'

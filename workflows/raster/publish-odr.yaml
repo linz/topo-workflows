@@ -78,9 +78,10 @@ spec:
         description: '(Optional) URL of existing dataset to update. If provided, the target_bucket_name will be ignored.'
         value: ''
       - name: basemaps_category
-        description: 'Basemaps category to import into after publishing to the ODR (nz-imagery RGB only), empty for no Basemaps import'
-        value: ''
+        description: 'Basemaps category to import into after publishing to the ODR (nz-imagery RGB only), "auto" from the STAC collection, empty for no Basemaps import'
+        value: 'auto'
         enum:
+          - 'auto'
           - ''
           - 'Rural Aerial Photos'
           - 'Urban Aerial Photos'
@@ -88,9 +89,10 @@ spec:
           - 'Satellite Imagery'
           - 'Event'
       - name: basemaps_individual
-        description: 'Basemaps import as a standalone layer (individual) or into the aerial map (combined)'
-        value: 'individual'
+        description: 'Basemaps import as a standalone layer (individual) or into the aerial map (combined), "auto" from the STAC collection and aerial map'
+        value: 'auto'
         enum:
+          - 'auto'
           - 'individual'
           - 'combined'
   templateDefaults:
@@ -110,7 +112,7 @@ spec:
           - name: basemaps_category
             default: ''
           - name: basemaps_individual
-            default: 'individual'
+            default: 'auto'
       dag:
         tasks:
           - name: generate-path
