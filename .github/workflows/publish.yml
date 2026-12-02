@@ -250,8 +250,13 @@ jobs:
           for file in "${files[@]}"; do
             target=$(yq '.target' "$file")
             category=$(yq '.basemaps_category // ""' "$file")
-            if [[ -z "$category" || ! "$target" =~ /rgb/2193/?$ ]]; then
-              echo "Skipping $file: $target is not RGB 2193 or has no basemaps_category"
+            if [[ -z "$category" ]]; then
+              echo "Skipping $file: no basemaps_category"
+              continue
+            fi
+            # Only RGB 2193 imagery imports are automated so far
+            if [[ ! "$target" =~ /rgb/2193/?$ ]]; then
+              echo "Skipping $file: $target is not RGB 2193"
               continue
             fi
             cutline=()
