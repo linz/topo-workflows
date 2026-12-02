@@ -239,7 +239,7 @@ arguments:
 
 ## argo-tasks/stac-collection-output
 
-Template to read a STAC collection from the ODR and write STAC metadata as workflow output parameters; can add more outputs as required. Currently outputs `scale`
+Template to read a STAC collection from the ODR and write STAC metadata as workflow output parameters; can add more outputs as required. Currently outputs `scale`, `basemaps_category` and `basemaps_individual`; set `basemaps_aerial` to also make collections already in the Basemaps aerial map `combined`
 See (https://github.com/linz/argo-tasks#stac-collection-output)
 
 ### Template Usage

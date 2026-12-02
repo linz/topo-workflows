@@ -127,6 +127,7 @@ spec:
           - 'raster'
           - 'elevation'
 
+      # Also accepts 'auto' (sensor-basemaps-imagery-import only): decide from the source STAC collection and aerial map
       - name: individual
         description: 'Individual Config or Combined Config'
         value: 'combined'
@@ -134,6 +135,7 @@ spec:
           - 'individual'
           - 'combined'
 
+      # Also accepts 'auto' (sensor-basemaps-imagery-import only): source STAC collection category, no cutline for scanned imagery
       - name: category
         value: 'Rural Aerial Photos'
         enum:
@@ -206,11 +208,26 @@ spec:
           - name: background
       dag:
         tasks:
+          - name: stac-collection-output
+            templateRef:
+              name: tpl-at-stac-collection-output
+              template: main
+            arguments:
+              parameters:
+                - name: odr_url
+                  value: '{{= sprig.trimSuffix("/", sprig.trim(inputs.parameters.source)) }}/'
+                - name: basemaps_aerial
+                  value: 'https://raw.githubusercontent.com/linz/basemaps-config/master/config/tileset/aerial.json'
+                - name: version_argo_tasks
+                  value: '{{ workflow.parameters.version_argo_tasks }}'
+            when: "'{{ workflow.parameters.category }}' == 'auto' || '{{ workflow.parameters.individual }}' == 'auto'"
+
           # For each tile matrix specified run the "cogify" template
           - name: cogify
             templateRef:
               name: tpl-bm-cogify
               template: main
+            depends: 'stac-collection-output'
             withParam: "{{= toJson(sprig.splitList(';', inputs.parameters.tile_matrix)) }}"
             arguments:
               parameters:
@@ -223,7 +240,7 @@ spec:
                 - name: tile_matrix
                   value: '{{ item }}'
                 - name: cutline
-                  value: '{{ inputs.parameters.cutline }}'
+                  value: '{{= workflow.parameters.category == "auto" && tasks["stac-collection-output"].outputs.parameters.basemaps_category == "Scanned Aerial Imagery" ? "" : inputs.parameters.cutline }}'
                 - name: cutline_blend
                   value: '{{ inputs.parameters.cutline_blend }}'
                 - name: group_size
@@ -249,9 +266,9 @@ spec:
                 - name: config_type
                   value: '{{ workflow.parameters.config_type }}'
                 - name: individual
-                  value: '{{ workflow.parameters.individual }}'
+                  value: '{{= workflow.parameters.individual == "auto" ? tasks["stac-collection-output"].outputs.parameters.basemaps_individual : workflow.parameters.individual }}'
                 - name: category
-                  value: '{{ workflow.parameters.category }}'
+                  value: '{{= workflow.parameters.category == "auto" ? tasks["stac-collection-output"].outputs.parameters.basemaps_category : workflow.parameters.category }}'
             when: '{{workflow.parameters.create_pull_request}} == true'
             depends: 'cogify'
 
