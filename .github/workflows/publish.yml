@@ -254,7 +254,6 @@ jobs:
               echo "Skipping $file: no basemaps_category"
               continue
             fi
-            # Only RGB 2193 imagery imports are automated so far
             if [[ ! "$target" =~ /rgb/2193/?$ ]]; then
               echo "Skipping $file: $target is not RGB 2193"
               continue
