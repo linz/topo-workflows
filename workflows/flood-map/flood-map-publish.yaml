@@ -1,0 +1,134 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/argoproj/argo-workflows/v4.1.7/api/jsonschema/schema.json
+
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  # Script from https://github.com/linz/geoprocessor
+  # see ./README.md
+  name: flood-map-publish
+  labels:
+    linz.govt.nz/category: flood-map
+    linz.govt.nz/data-type: vector
+spec:
+  parallelism: 5
+  nodeSelector:
+    karpenter.sh/capacity-type: 'spot'
+  entrypoint: main
+  onExit: exit-handler
+  workflowMetadata:
+    labelsFrom:
+      linz.govt.nz/ticket:
+        expression: workflow.parameters.ticket
+  podMetadata:
+    labels:
+      linz.govt.nz/category: flood-map
+      linz.govt.nz/data-type: vector
+      linz.govt.nz/ticket: '{{workflow.parameters.ticket}}'
+  arguments:
+    parameters:
+      - name: version_argo_tasks
+        description: 'Specify a version of the argo-tasks image to use, e.g. "v8" or "latest"'
+        value: 'v8'
+      - name: version_geoprocessor_raster
+        description: 'Specify a version of the geoprocessor/raster image to use, e.g. "v11" or "latest"'
+        value: 'v11'
+      - name: ticket
+        description: 'Ticket ID, e.g. "TDE-1234"'
+        value: ''
+      - name: source
+        description: 'S3 location of the MCERT export, e.g. "s3://linz-planning-upload/flood-map/2026-12-07/"'
+        value: ''
+      - name: odr_prefix
+        description: '(Optional) Prefix inside s3://nz-flood-map/ for test runs, e.g. "test/flood-map-e2e/". Leave blank to publish.'
+        value: ''
+  templateDefaults:
+    container:
+      imagePullPolicy: Always
+      image: ''
+  templates:
+    - name: main
+      retryStrategy:
+        expression: 'false'
+      dag:
+        tasks:
+          - name: flood-map-stac
+            template: flood-map-stac
+
+          - name: stac-validate
+            templateRef:
+              name: tpl-at-stac-validate
+              template: main
+            arguments:
+              parameters:
+                - name: uri
+                  value: '{{= sprig.join(";", map(fromJSON(tasks["flood-map-stac"].outputs.parameters.collections), {#.source + "collection.json"})) }}'
+                - name: checksum_links
+                  value: 'true'
+                - name: version_argo_tasks
+                  value: '{{workflow.parameters.version_argo_tasks}}'
+            when: '{{= len(fromJSON(tasks["flood-map-stac"].outputs.parameters.collections)) > 0 }}'
+            depends: 'flood-map-stac'
+
+          - name: push-to-github
+            templateRef:
+              name: tpl-push-to-github
+              template: main
+            arguments:
+              parameters:
+                - name: source
+                  value: '{{item.source}}'
+                - name: target
+                  value: '{{item.odr_url}}'
+                - name: repository
+                  value: 'flood-map'
+                - name: ticket
+                  value: '{{=sprig.trim(workflow.parameters.ticket)}}'
+                - name: copy_option
+                  value: '--force-no-clobber'
+                - name: version_argo_tasks
+                  value: '{{workflow.parameters.version_argo_tasks}}'
+            depends: 'stac-validate'
+            withParam: '{{tasks.flood-map-stac.outputs.parameters.collections}}'
+
+    - name: flood-map-stac
+      outputs:
+        parameters:
+          - name: collections
+            description: 'New or changed collections, [{"collection_id", "title", "source", "odr_url"}]'
+            valueFrom:
+              path: /tmp/flood-map/collections.json
+      container:
+        image: '019359803926.dkr.ecr.ap-southeast-2.amazonaws.com/geoprocessor/raster:{{=sprig.trim(workflow.parameters.version_geoprocessor_raster)}}'
+        resources:
+          requests:
+            cpu: 2000m
+            memory: 7.8Gi
+        env:
+          - name: AWS_ROLE_CONFIG_PATH
+            value: s3://linz-bucket-config/config-write.planning.json
+        args:
+          - 'flood-map-stac'
+          - '--source'
+          - '{{=sprig.trim(workflow.parameters.source)}}'
+          # s3://linz-planning-shared/flood-map/<source folder>/<workflow name>/
+          - '--target'
+          - 's3://linz-planning-shared/flood-map/{{=sprig.base(sprig.trimSuffix("/", sprig.trim(workflow.parameters.source)))}}/{{workflow.name}}/'
+          - '--odr-prefix'
+          - '{{= sprig.trim(workflow.parameters.odr_prefix) == "" ? "" : sprig.trimSuffix("/", sprig.trim(workflow.parameters.odr_prefix)) + "/" }}'
+          - '--output'
+          - '/tmp/flood-map/collections.json'
+
+    - name: exit-handler
+      retryStrategy:
+        limit: '0' # `tpl-log-notification` retries itself
+      steps:
+        - - name: exit
+            templateRef:
+              name: tpl-log-notification
+              template: main
+            arguments:
+              parameters:
+                - name: workflow_status
+                  value: '{{workflow.status}}'
+                - name: workflow_parameters
+                  value: '{{workflow.parameters}}'
