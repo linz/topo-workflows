@@ -78,7 +78,7 @@ spec:
         description: '(Optional) URL of existing dataset to update. If provided, the target_bucket_name will be ignored.'
         value: ''
       - name: basemaps_category
-        description: 'Basemaps category to import into after publishing to the ODR (nz-imagery RGB only), "auto" from the STAC collection, empty for no Basemaps import'
+        description: 'Basemaps category to import into after publishing to the ODR (RGB imagery only), "auto" from the STAC collection, empty for no Basemaps import'
         value: 'auto'
         enum:
           - 'auto'

@@ -242,7 +242,7 @@ jobs:
               echo "Skipping $file: no basemaps_category"
               continue
             fi
-            if [[ ! "$target" =~ /rgb/[0-9]+/?$ ]]; then
+            if [[ ! "$target" =~ /rgb(_[0-9.]+m)?/[0-9]+/?$ ]]; then
               echo "Skipping $file: $target is not RGB"
               continue
             fi
