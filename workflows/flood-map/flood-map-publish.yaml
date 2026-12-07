@@ -41,6 +41,12 @@ spec:
       - name: odr_prefix
         description: '(Optional) Prefix inside s3://nz-flood-map/ for test runs, e.g. "test/flood-map-e2e/". Leave blank to publish.'
         value: ''
+      - name: publish_to_odr
+        description: 'Create a Pull Request per new or changed collection for publishing to the flood-map ODR bucket'
+        value: 'false'
+        enum:
+          - 'false'
+          - 'true'
   templateDefaults:
     container:
       imagePullPolicy: Always
@@ -51,8 +57,18 @@ spec:
         expression: 'false'
       dag:
         tasks:
+          - name: get-location
+            templateRef:
+              name: tpl-get-location
+              template: main
+
           - name: flood-map-stac
             template: flood-map-stac
+            arguments:
+              parameters:
+                - name: target
+                  value: '{{=sprig.trimSuffix("/", tasks["get-location"].outputs.parameters.location)}}/flood-map/'
+            depends: 'get-location'
 
           - name: stac-validate
             templateRef:
@@ -69,28 +85,35 @@ spec:
             when: '{{= len(fromJSON(tasks["flood-map-stac"].outputs.parameters.collections)) > 0 }}'
             depends: 'flood-map-stac'
 
-          - name: push-to-github
+          - name: publish-odr
             templateRef:
-              name: tpl-push-to-github
+              name: publish-odr
               template: main
+            when: "'{{workflow.parameters.publish_to_odr}}' == 'true'"
             arguments:
               parameters:
                 - name: source
                   value: '{{item.source}}'
-                - name: target
-                  value: '{{item.odr_url}}'
-                - name: repository
-                  value: 'flood-map'
+                - name: target_bucket_name
+                  value: 'nz-flood-map'
                 - name: ticket
                   value: '{{=sprig.trim(workflow.parameters.ticket)}}'
-                - name: copy_option
-                  value: '--force-no-clobber'
-                - name: version_argo_tasks
-                  value: '{{workflow.parameters.version_argo_tasks}}'
-            depends: 'stac-validate'
+                - name: odr_url
+                  value: '{{item.odr_url}}'
+            depends: 'stac-validate.Succeeded'
             withParam: '{{tasks.flood-map-stac.outputs.parameters.collections}}'
 
+      outputs:
+        parameters:
+          - name: target
+            valueFrom:
+              expression: 'sprig.trimSuffix("/", tasks["get-location"].outputs.parameters.location) + "/flood-map/"'
+
     - name: flood-map-stac
+      inputs:
+        parameters:
+          - name: target
+            description: 'Staging root, e.g. "s3://linz-workflows-scratch/2026-12/07-flood-map-publish-abcde/flood-map/"'
       outputs:
         parameters:
           - name: collections
@@ -105,14 +128,13 @@ spec:
             memory: 7.8Gi
         env:
           - name: AWS_ROLE_CONFIG_PATH
-            value: s3://linz-bucket-config/config-write.planning.json
+            value: s3://linz-bucket-config/config.json
         args:
           - 'flood-map-stac'
           - '--source'
           - '{{=sprig.trim(workflow.parameters.source)}}'
-          # s3://linz-planning-shared/flood-map/<source folder>/<workflow name>/
           - '--target'
-          - 's3://linz-planning-shared/flood-map/{{=sprig.base(sprig.trimSuffix("/", sprig.trim(workflow.parameters.source)))}}/{{workflow.name}}/'
+          - '{{inputs.parameters.target}}'
           - '--odr-prefix'
           - '{{= sprig.trim(workflow.parameters.odr_prefix) == "" ? "" : sprig.trimSuffix("/", sprig.trim(workflow.parameters.odr_prefix)) + "/" }}'
           - '--output'
