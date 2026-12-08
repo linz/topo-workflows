@@ -77,7 +77,7 @@ spec:
         value: 's3://linz-imagery-staging/test/sample_target/'
       - name: include
         description: Regular expression pattern match for paths/files to include
-        value: '\.tiff?$|\.json$|\.tfw$|/capture-area\.geojson$|/capture-dates\.geojson$'
+        value: '\.tiff?$|\.json$|\.tfw$|/capture-area\.geojson$|/capture-dates\.geojson$|\.parquet$|\.copc\.laz$'
       - name: exclude
         description: Regular expression pattern match for paths/files to exclude
         value: ''
