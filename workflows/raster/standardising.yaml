@@ -362,6 +362,7 @@ spec:
           - 'nz-imagery'
           - 'nz-elevation'
           - 'nz-coastal'
+          - 'nz-bathymetry'
       - name: basemaps_category
         description: 'Basemaps category to import into after publishing to the ODR (RGB imagery only), "auto" from the STAC collection, empty for no Basemaps import'
         value: 'auto'
