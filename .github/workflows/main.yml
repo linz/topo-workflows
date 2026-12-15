@@ -15,6 +15,7 @@ jobs:
       - uses: linz/action-setup-node@48f43de2a9a49534e8d739cd34b75b797ad032ce # v1.0.8
         with:
           node-version: 26.x
+          check-latest: true
           cache: npm
       - run: npm ci
       - run: npm run build --if-present
@@ -65,6 +66,7 @@ jobs:
       - uses: linz/action-setup-node@48f43de2a9a49534e8d739cd34b75b797ad032ce # v1.0.8
         with:
           node-version: 26.x
+          check-latest: true
           cache: npm
       - run: npm ci
       - run: npm run build --if-present
