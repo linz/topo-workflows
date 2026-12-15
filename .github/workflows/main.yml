@@ -1,16 +1,25 @@
 on: [push]
 env:
   # Set by scripts/bump-argo-versions.sh
-  ARGO_URL: https://github.com/argoproj/argo-workflows/releases/download/v4.1.6/argo-linux-amd64.gz
-  ARGO_SHA256: 885f886a338d7e7c0fd4a681152770fb54df1847f8fc55eaed788d661c0304e0
+  ARGO_URL: https://github.com/argoproj/argo-workflows/releases/download/v4.1.7/argo-linux-amd64.gz
+  ARGO_SHA256: bd1901b10c72c6e0d858cdab3f48a18f035aa90bbf5c13d9e64f08e4d9807fa4
 jobs:
   main:
     name: Build, Format and Test
     runs-on: ubuntu-latest
+
     steps:
-      - uses: linz/action-typescript@47be81e60ed1d891c696c3fb7f558876ba9a2b57 # v3.2.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: linz/action-setup-node@48f43de2a9a49534e8d739cd34b75b797ad032ce # v1.0.8
         with:
           node-version: 24.x
+          cache: npm
+      - run: npm ci
+      - run: npm run build --if-present
+      - run: npm run lint --if-present -- --fix=false
+      - run: npm run test --if-present
 
       - name: Check formatting
         run: npm run lint:fmt
@@ -50,9 +59,17 @@ jobs:
       CLUSTER_NAME: Workflows
 
     steps:
-      - uses: linz/action-typescript@47be81e60ed1d891c696c3fb7f558876ba9a2b57 # v3.2.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: linz/action-setup-node@48f43de2a9a49534e8d739cd34b75b797ad032ce # v1.0.8
         with:
           node-version: 24.x
+          cache: npm
+      - run: npm ci
+      - run: npm run build --if-present
+      - run: npm run lint --if-present -- --fix=false
+      - run: npm run test --if-present
 
       # Configure access to AWS / EKS
       - name: Setup kubectl

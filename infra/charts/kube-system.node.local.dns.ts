@@ -79,7 +79,7 @@ export class NodeLocalDns extends Chart {
             readOnlyRootFilesystem: false,
             privileged: true,
           },
-          image: 'registry.k8s.io/dns/k8s-dns-node-cache:1.22.28',
+          image: 'registry.k8s.io/dns/k8s-dns-node-cache:1.27.1',
           resources: { cpu: { request: kplus.Cpu.millis(25) }, memory: { request: Size.mebibytes(5) } }, // { cpu: 25m, 5Mi} ContainerResources
           args: [
             '-localip',

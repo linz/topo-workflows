@@ -19,7 +19,7 @@ const chartVersion = '0.2.0';
  *
  * https://github.com/aws/aws-for-fluent-bit/releases
  */
-const appVersion = '3.4.18';
+const appVersion = '3.5.10';
 
 export interface FluentBitProps {
   /**

@@ -1,6 +1,11 @@
 import { Chart, ChartProps, Helm } from 'cdk8s';
 import { Namespace, ServiceAccount } from 'cdk8s-plus-37';
-import { KubeClusterRole, KubeClusterRoleBinding } from 'cdk8s-plus-37/lib/imports/k8s.js';
+import {
+  IntOrString,
+  KubeClusterRole,
+  KubeClusterRoleBinding,
+  KubePodDisruptionBudget,
+} from 'cdk8s-plus-37/lib/imports/k8s.js';
 import { Construct } from 'constructs';
 
 import { applyDefaultLabels } from '../util/labels.js';
@@ -93,7 +98,12 @@ export class ArgoEvents extends Chart {
       },
       spec: {
         jetstream: {
-          version: '2.10.10',
+          /**
+           * NATS 2.10 is end-of-life, with no release since 2.10.29. Argo Events master moves to NATS 2.14
+           * (argoproj/argo-events#4134) but `release-1.9` does not, so a v1.9.x release won't offer a newer NATS.
+           * Revisit with the next Argo Events minor release.
+           */
+          version: '2.10.29',
           containerTemplate: {
             priorityClassName: 'high-priority',
             resources: {
@@ -126,6 +136,18 @@ export class ArgoEvents extends Chart {
             queue: props.sqsBucketEventsQueueName,
             waitTimeSeconds: 20,
           },
+        },
+      },
+    });
+
+    // Keep JetStream quorum (2 of 3) while nodes are drained, e.g. nightly node group updates
+    new KubePodDisruptionBudget(this, 'EventBusDefaultPdb', {
+      metadata: { name: 'eventbus-default' },
+      spec: {
+        maxUnavailable: IntOrString.fromNumber(1),
+        unhealthyPodEvictionPolicy: 'AlwaysAllow',
+        selector: {
+          matchLabels: { controller: 'eventbus-controller', 'eventbus-name': 'default' },
         },
       },
     });

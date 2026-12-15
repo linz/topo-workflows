@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/argoproj/argo-workflows/v4.1.6/api/jsonschema/schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/argoproj/argo-workflows/v4.1.7/api/jsonschema/schema.json
 
 apiVersion: argoproj.io/v1alpha1
 kind: WorkflowTemplate
@@ -84,6 +84,7 @@ spec:
           - 'auckland'
           - 'bay-of-plenty'
           - 'canterbury'
+          - 'chatham-islands'
           - 'gisborne'
           - 'global'
           - 'hawkes-bay'
@@ -92,6 +93,7 @@ spec:
           - 'nelson'
           - 'new-zealand'
           - 'northland'
+          - 'offshore-islands'
           - 'otago'
           - 'pacific-islands'
           - 'southland'
