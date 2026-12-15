@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/argoproj/argo-workflows/v4.1.6/api/jsonschema/schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/argoproj/argo-workflows/v4.1.7/api/jsonschema/schema.json
 
 # Builds the topographic Kart repos from stage 1's exports (kart-import stage 2) and saves each as a
 # git bundle in the workflow's artifacts. Use one with `kart clone <repo>.bundle <repo>`.
