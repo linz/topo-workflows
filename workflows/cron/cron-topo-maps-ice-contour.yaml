@@ -26,7 +26,7 @@ spec:
       parameters:
         - name: 'contour'
           value: 's3://linz-topography-nonprod/data/contour/latest/collection.json'
-        - name: 'landcover'
-          value: 's3://linz-topography-nonprod/data/landcover/latest/collection.json'
+        - name: 'land_cover'
+          value: 's3://linz-topography-nonprod/data/land_cover/latest/collection.json'
         - name: 'target'
           value: 's3://linz-topography-nonprod/'
