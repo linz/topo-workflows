@@ -73,3 +73,5 @@ spec:
           - '{{inputs.parameters.target}}'
           - '--source-crs'
           - '{{=sprig.trim(inputs.parameters.source_crs)}}'
+          - '--collection-id'
+          - '{{inputs.parameters.collection_id}}'
