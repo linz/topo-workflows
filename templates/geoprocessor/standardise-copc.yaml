@@ -34,6 +34,10 @@ spec:
           - name: source_crs
             description: 'CRS of the source point clouds, e.g. "EPSG:2193+7839", from tile-index-validate'
 
+          - name: collection_id
+            description: 'Collection ID for the STAC items, from stac-setup'
+            default: ''
+
         artifacts:
           - name: group_data
             path: /tmp/input/

@@ -7,6 +7,7 @@
 - [Generate Hillshade](#geoprocessorraster-generate-hillshade---tpl-gp-raster-generate-hillshade)
 - [Compute Scale](#geoprocessorraster-compute-scale---tpl-gp-raster-compute-scale)
 - [Standardise COPC](#geoprocessorpointcloud-standardise-copc---tpl-gp-pointcloud-standardise-copc)
+- [Point Cloud Create Collection](#geoprocessorpointcloud-create-collection---tpl-gp-pointcloud-create-collection)
 
 ## geoprocessor/raster standardise-validate - `tpl-gp-raster-standardise-validate`
 
@@ -256,10 +257,12 @@ See [standardise_copc.py](https://github.com/linz/geoprocessor/blob/master/packa
         value: '{{ tasks.tile-index-validate.outputs.parameters.crs }}'
       - name: version_geoprocessor_pointcloud
         value: '{{= workflow.parameters.version_geoprocessor_pointcloud}}'
+      - name: collection_id
+        value: '{{ tasks.stac-setup.outputs.parameters.collection_id }}'
     artifacts:
       - name: group_data
         from: '{{ tasks.group.outputs.artifacts.output }}'
-  depends: 'group && get-location'
+  depends: 'group && get-location && stac-setup'
   withParam: '{{ tasks.group.outputs.parameters.output }}'
 ```
 
@@ -269,4 +272,54 @@ The Workflow caller must have the following volume:
 volumes:
   - name: ephemeral
     emptyDir: {}
+```
+
+## geoprocessor/pointcloud create-collection - `tpl-gp-pointcloud-create-collection`
+
+Template for creating a STAC collection from the STAC items and COPC files created by `tpl-gp-pointcloud-standardise-copc`.
+
+### Template usage
+
+```yaml
+- name: create-collection
+  templateRef:
+    name: tpl-gp-pointcloud-create-collection
+    template: main
+  arguments:
+    parameters:
+      - name: collection_id
+        value: '{{tasks.stac-setup.outputs.parameters.collection_id}}'
+      - name: linz_slug
+        value: '{{tasks.stac-setup.outputs.parameters.linz_slug}}'
+      - name: location
+        value: '{{=sprig.trimSuffix("/", tasks["get-location"].outputs.parameters.location)}}/flat/'
+      - name: current_datetime
+        value: '{{tasks.stac-setup.finishedAt}}'
+      - name: odr_url
+        value: '{{=sprig.trim(workflow.parameters.odr_url)}}'
+      - name: category
+        value: '{{=sprig.trim(workflow.parameters.category)}}'
+      - name: domain
+        value: '{{=sprig.trim(workflow.parameters.domain)}}'
+      - name: region
+        value: '{{=sprig.trim(workflow.parameters.region)}}'
+      - name: geographic_description
+        value: '{{=sprig.trim(workflow.parameters.geographic_description)}}'
+      - name: event
+        value: '{{=sprig.trim(workflow.parameters.event)}}'
+      - name: historic_survey_number
+        value: '{{=sprig.trim(workflow.parameters.historic_survey_number)}}'
+      - name: lifecycle
+        value: '{{=sprig.trim(workflow.parameters.lifecycle)}}'
+      - name: producer
+        value: '{{workflow.parameters.producer}}'
+      - name: producer_list
+        value: '{{=sprig.trim(workflow.parameters.producer_list)}}'
+      - name: licensor
+        value: '{{workflow.parameters.licensor}}'
+      - name: licensor_list
+        value: '{{=sprig.trim(workflow.parameters.licensor_list)}}'
+      - name: version_geoprocessor_pointcloud
+        value: '{{= workflow.parameters.version_geoprocessor_pointcloud}}'
+  depends: 'standardise-copc'
 ```
