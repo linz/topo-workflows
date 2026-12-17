@@ -29,7 +29,7 @@
     "@aws-sdk/client-ssm": "^3.1181.0",
     "@linzjs/cdk-tags": "^1.21.0",
     "@linzjs/style": "^6.1.1",
-    "@types/node": "^24.11.1",
+    "@types/node": "^26.6.12",
     "aws-cdk": "^2.1149.0",
     "aws-cdk-lib": "^2.279.0",
     "cdk8s": "^2.70.129",
@@ -41,6 +41,6 @@
     "yaml": "^2.5.1"
   },
   "engines": {
-    "node": "^24.11.1"
+    "node": "^26.15.0"
   }
 }
