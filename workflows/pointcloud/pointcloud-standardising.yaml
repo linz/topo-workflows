@@ -117,6 +117,194 @@ spec:
       - name: aws_role_config_path
         description: s3 URL or comma-separated list of s3 URLs allowing the workflow to write to a target(s)
         value: 's3://linz-bucket-config/config-write.elevation.json'
+      - name: target_epsg
+        description: 'EPSG of the standardised output files'
+        value: '2193'
+      - name: odr_url
+        description: '(Optional) If an existing dataset add the S3 path to the dataset here to load existing metadata e.g. "s3://nz-elevation/wellington/wellington_2013-2014/point-cloud/2193/"'
+        value: ''
+      - name: category
+        description: 'Geospatial category of the dataset'
+        value: 'point-cloud'
+        enum:
+          - 'point-cloud'
+      - name: domain
+        description: 'domain of the dataset, e.g. "land", "coastal"'
+        value: 'land'
+        enum:
+          - 'land'
+          - 'coastal'
+      - name: start_datetime
+        description: 'Dataset capture start date in numeric format YYYY-MM-DD, e.g. "2024-01-14"'
+        value: 'YYYY-MM-DD'
+      - name: end_datetime
+        description: 'Dataset capture end date in numeric format YYYY-MM-DD, e.g. "2024-02-23"'
+        value: 'YYYY-MM-DD'
+      - name: geographic_description
+        description: '(Optional) Additional dataset description, to be used in the title in place of the Region, e.g. "Hamilton"'
+        value: ''
+      - name: historic_survey_number
+        description: '(Optional) Survey Number associated with historical datasets, e.g. "SN8844"'
+        value: ''
+      - name: target_bucket_name
+        description: '(Optional) The ODR bucket name to publish to. Leave blank to derive from the domain.'
+        value: ''
+        enum:
+          - ''
+          - 'nz-elevation'
+          - 'nz-coastal'
+      - name: producer
+        description: 'The producer of the source dataset, e.g. aerial or bathymetric survey company'
+        value: 'Unknown'
+        enum:
+          [
+            'Unknown',
+            'AAM NZ',
+            'Aerial Surveys',
+            'Beca',
+            'Chang Guang Satellite Technology',
+            'Christchurch Helicopters',
+            'Dimap',
+            'European Space Agency',
+            'Fugro',
+            'GeoSmart',
+            'Landpro',
+            'Maxar',
+            'NV5',
+            'NZ Aerial Mapping',
+            'Ocean Infinity',
+            'Recon',
+            'RPS',
+            'SKYCAN',
+            'SKYVUW',
+            'Terralink International',
+            'UAV Mapping NZ',
+            'University of Canterbury',
+            'Woolpert',
+          ]
+      - name: producer_list
+        description: '(Optional) List of imagery producers, separated by semicolon (;). Has no effect unless a semicolon delimited list is entered.'
+        value: ''
+      - name: licensor
+        description: 'The licensor of the dataset, e.g. local or regional council, government agency, satellite provider'
+        value: 'Unknown'
+        enum:
+          [
+            'Unknown',
+            'Ashburton District Council',
+            'Auckland Council',
+            'BOPLASS',
+            'Bay of Plenty Regional Council',
+            'Buller District Council',
+            'Canterbury Aerial Imagery Consortium (CAI)',
+            'Carterton District Council',
+            "Central Hawke's Bay District Council",
+            'Central Otago District Council',
+            'Chang Guang Satellite Technology',
+            'Chatham Islands Council',
+            'Christchurch City Council',
+            'Clutha District Council',
+            'CoLAB',
+            'Department of Conservation',
+            'Dunedin City Council',
+            'Environment Canterbury',
+            'Environment Southland',
+            'Far North District Council',
+            'Gisborne District Council',
+            'Gore District Council',
+            'Greater Wellington Regional Council',
+            'Grey District Council',
+            'Hamilton City Council',
+            'Hastings District Council',
+            'Hauraki District Council',
+            "Hawke's Bay Local Authority Shared Services (HB LASS)",
+            "Hawke's Bay Regional Council",
+            'Horizons Regional Council',
+            'Horowhenua District Council',
+            'Hurunui District Council',
+            'Hutt City Council',
+            'Invercargill City Council',
+            'Kaikōura District Council',
+            'Kaipara District Council',
+            'Kawerau District Council',
+            'Kāpiti Coast District Council',
+            'Mackenzie District Council',
+            'Manawatū District Council',
+            'Manawatū-Whanganui LASS',
+            'Marlborough District Council',
+            'Masterton District Council',
+            'Matamata-Piako District Council',
+            'Maxar Technologies',
+            'Ministry for Cities, Environment, Regions and Transport',
+            'Ministry of Business, Innovation and Employment',
+            'Ministry for Primary Industries',
+            'NZ Aerial Mapping',
+            'Napier City Council',
+            'National Emergency Management Agency',
+            'National Institute of Water and Atmospheric Research',
+            'Nelson City Council',
+            'New Plymouth District Council',
+            'New Zealand Transport Agency Waka Kotahi',
+            'Ngā Tāngata Tiaki o Whanganui',
+            'Northland Regional Council',
+            'Ōpōtiki District Council',
+            'Ōtorohanga District Council',
+            'Otago Regional Council',
+            'Palmerston North City Council',
+            'Planet',
+            'Porirua City Council',
+            'Queenstown-Lakes District Council',
+            'Rangitīkei District Council',
+            'Regional Software Holdings Limited',
+            'Rotorua District Council',
+            'Ruapehu District Council',
+            'Selwyn District Council',
+            'Sinergise',
+            'South Taranaki District Council',
+            'South Waikato District Council',
+            'South Wairarapa District Council',
+            'Southland District Council',
+            'Stratford District Council',
+            'Taranaki Regional Council',
+            'Tararua District Council',
+            'Tasman District Council',
+            'Taupō District Council',
+            'Tauranga City Council',
+            'Terralink International',
+            'Thames-Coromandel District Council',
+            'Timaru District Council',
+            'Toitū Te Whenua Land Information New Zealand',
+            'Upper Hutt City Council',
+            'Waikato District Council',
+            'Waikato Regional Aerial Photography Service (WRAPS)',
+            'Waikato Regional Council',
+            'Waimakariri District Council',
+            'Waimate District Council',
+            'Waipā District Council',
+            'Wairoa District Council',
+            'Waitaki District Council',
+            'Waitomo District Council',
+            'Waka Kotahi',
+            'Wellington City Council',
+            'West Coast Regional Council',
+            'Western Bay of Plenty District Council',
+            'Westland District Council',
+            'Whakatāne District Council',
+            'Whanganui District Council',
+            'Whangārei District Council',
+          ]
+      - name: licensor_list
+        description: '(Optional) List of imagery licensors, separated by semicolon (;). Has no effect unless a semicolon delimited list is entered.'
+        value: ''
+      - name: lifecycle
+        description: 'The release lifecycle status of the dataset, e.g. "completed or "ongoing"'
+        value: 'completed'
+        enum:
+          - 'under development'
+          - 'preview'
+          - 'ongoing'
+          - 'completed'
+          - 'deprecated'
   templateDefaults:
     container:
       imagePullPolicy: Always
@@ -151,6 +339,38 @@ spec:
                 - name: version_argo_tasks
                   value: '{{= workflow.parameters.version_argo_tasks}}'
 
+          - name: stac-setup
+            templateRef:
+              name: tpl-at-stac-setup
+              template: main
+            arguments:
+              parameters:
+                - name: start_datetime
+                  value: '{{=sprig.trim(workflow.parameters.start_datetime)}}'
+                - name: end_datetime
+                  value: '{{=sprig.trim(workflow.parameters.end_datetime)}}'
+                - name: gsd
+                  value: '{{ tasks.tile-index-validate.outputs.parameters.gsd }}'
+                - name: data_type
+                  value: '{{ tasks.tile-index-validate.outputs.parameters.data_type }}'
+                - name: region
+                  value: '{{=sprig.trim(workflow.parameters.region)}}'
+                - name: geographic_description
+                  value: '{{=sprig.trim(workflow.parameters.geographic_description)}}'
+                - name: geospatial_category
+                  value: '{{=sprig.trim(workflow.parameters.category)}}'
+                - name: survey_id
+                  value: '{{=sprig.trim(workflow.parameters.historic_survey_number)}}'
+                - name: odr_url
+                  value: '{{=sprig.trim(workflow.parameters.odr_url)}}'
+                - name: version_argo_tasks
+                  value: '{{=sprig.trim(workflow.parameters.version_argo_tasks)}}'
+                - name: target_bucket_name # derived if not provided
+                  value: '{{= sprig.trim(workflow.parameters.target_bucket_name) != "" ? sprig.trim(workflow.parameters.target_bucket_name) : workflow.parameters.domain == "coastal" ? "nz-coastal" : "nz-elevation" }}'
+                - name: target_epsg
+                  value: '{{=sprig.trim(workflow.parameters.target_epsg)}}'
+            depends: tile-index-validate
+
           - name: group
             templateRef:
               name: tpl-at-group
@@ -182,11 +402,91 @@ spec:
                   value: '{{ tasks.tile-index-validate.outputs.parameters.crs }}'
                 - name: version_geoprocessor_pointcloud
                   value: '{{= workflow.parameters.version_geoprocessor_pointcloud}}'
+                - name: collection_id
+                  value: '{{ tasks.stac-setup.outputs.parameters.collection_id }}'
+                - name: start_datetime
+                  value: '{{=sprig.trim(workflow.parameters.start_datetime)}}'
+                - name: end_datetime
+                  value: '{{=sprig.trim(workflow.parameters.end_datetime)}}'
               artifacts:
                 - name: group_data
                   from: '{{ tasks.group.outputs.artifacts.output }}'
-            depends: 'group && get-location'
+            depends: 'group && get-location && stac-setup'
             withParam: '{{ tasks.group.outputs.parameters.output }}'
+
+          - name: create-collection
+            templateRef:
+              name: tpl-gp-pointcloud-create-collection
+              template: main
+            arguments:
+              parameters:
+                - name: collection_id
+                  value: '{{tasks.stac-setup.outputs.parameters.collection_id}}'
+                - name: linz_slug
+                  value: '{{tasks.stac-setup.outputs.parameters.linz_slug}}'
+                - name: location
+                  value: '{{=sprig.trimSuffix("/", tasks["get-location"].outputs.parameters.location)}}/flat/'
+                - name: current_datetime
+                  value: '{{tasks.stac-setup.finishedAt}}'
+                - name: odr_url
+                  value: '{{=sprig.trim(workflow.parameters.odr_url)}}'
+                - name: region
+                  value: '{{=sprig.trim(workflow.parameters.region)}}'
+                - name: geographic_description
+                  value: '{{=sprig.trim(workflow.parameters.geographic_description)}}'
+                - name: lifecycle
+                  value: '{{=sprig.trim(workflow.parameters.lifecycle)}}'
+                - name: producer
+                  value: '{{workflow.parameters.producer}}'
+                - name: producer_list
+                  value: '{{=sprig.trim(workflow.parameters.producer_list)}}'
+                - name: licensor
+                  value: '{{workflow.parameters.licensor}}'
+                - name: licensor_list
+                  value: '{{=sprig.trim(workflow.parameters.licensor_list)}}'
+                - name: version_geoprocessor_pointcloud
+                  value: '{{= workflow.parameters.version_geoprocessor_pointcloud}}'
+            depends: 'standardise-copc'
+
+          - name: stac-validate-all
+            templateRef:
+              name: tpl-at-stac-validate
+              template: main
+            arguments:
+              parameters:
+                - name: uri
+                  value: '{{=sprig.trimSuffix("/", tasks["get-location"].outputs.parameters.location)}}/flat/collection.json'
+                - name: checksum_assets
+                  value: 'true'
+                - name: checksum_links
+                  value: 'true'
+                - name: version_argo_tasks
+                  value: '{{= workflow.parameters.version_argo_tasks}}'
+            depends: 'create-collection.Succeeded'
+            when: "'{{workflow.parameters.odr_url}}' == ''"
+
+          - name: stac-validate-only-updated
+            templateRef:
+              name: stac-validate-parallel # Needs to validate a list of STAC documents
+              template: main
+            arguments:
+              parameters:
+                - name: uri
+                  value: '{{=sprig.trimSuffix("/", tasks["get-location"].outputs.parameters.location)}}/flat/'
+                - name: recursive
+                  value: 'false' # The Collection might have some Items that are only in the published location
+                - name: checksum_links
+                  value: 'false'
+                - name: checksum_assets
+                  value: 'true'
+                - name: include
+                  value: '\.json$' # Only STAC documents are JSON files in the scratch location
+                - name: concurrency
+                  value: '50'
+                - name: version_argo_tasks
+                  value: '{{= workflow.parameters.version_argo_tasks}}'
+            depends: 'create-collection.Succeeded'
+            when: "'{{workflow.parameters.odr_url}}' != ''"
 
           - name: copy-processed
             templateRef:
@@ -200,7 +500,7 @@ spec:
                 - name: target
                   value: '{{=sprig.trim(workflow.parameters.target)}}'
                 - name: include
-                  value: '\.copc\.laz$'
+                  value: '\.(copc\.laz|json)$'
                 - name: exclude
                   value: ''
                 - name: copy_option
@@ -225,7 +525,7 @@ spec:
                   value: 'false'
                 - name: delete_empty_folders
                   value: 'false'
-            depends: 'standardise-copc'
+            depends: 'stac-validate-all.Succeeded || stac-validate-only-updated.Succeeded'
 
       outputs:
         parameters:
