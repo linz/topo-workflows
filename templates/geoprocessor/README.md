@@ -259,6 +259,10 @@ See [standardise_copc.py](https://github.com/linz/geoprocessor/blob/master/packa
         value: '{{= workflow.parameters.version_geoprocessor_pointcloud}}'
       - name: collection_id
         value: '{{ tasks.stac-setup.outputs.parameters.collection_id }}'
+      - name: start_datetime
+        value: '{{=sprig.trim(workflow.parameters.start_datetime)}}'
+      - name: end_datetime
+        value: '{{=sprig.trim(workflow.parameters.end_datetime)}}'
     artifacts:
       - name: group_data
         from: '{{ tasks.group.outputs.artifacts.output }}'
@@ -297,18 +301,10 @@ Template for creating a STAC collection from the STAC items and COPC files creat
         value: '{{tasks.stac-setup.finishedAt}}'
       - name: odr_url
         value: '{{=sprig.trim(workflow.parameters.odr_url)}}'
-      - name: category
-        value: '{{=sprig.trim(workflow.parameters.category)}}'
-      - name: domain
-        value: '{{=sprig.trim(workflow.parameters.domain)}}'
       - name: region
         value: '{{=sprig.trim(workflow.parameters.region)}}'
       - name: geographic_description
         value: '{{=sprig.trim(workflow.parameters.geographic_description)}}'
-      - name: event
-        value: '{{=sprig.trim(workflow.parameters.event)}}'
-      - name: historic_survey_number
-        value: '{{=sprig.trim(workflow.parameters.historic_survey_number)}}'
       - name: lifecycle
         value: '{{=sprig.trim(workflow.parameters.lifecycle)}}'
       - name: producer

@@ -43,31 +43,12 @@ spec:
             description: 'Current date and time of the workflow'
             default: ''
 
-          - name: category
-            description: 'Geospatial category of the dataset'
-            default: ''
-
-          - name: domain
-            description: 'domain of the dataset, e.g. "land", "coastal"'
-            default: 'land'
-            enum:
-              - 'land'
-              - 'coastal'
-
           - name: region
             description: 'Region of the dataset'
             default: ''
 
           - name: geographic_description
             description: '(Optional) Additional dataset description, to be used in the title in place of the Region, e.g. "Hamilton"'
-            default: ''
-
-          - name: event
-            description: '(Optional) Event name if dataset has been captured in association with an event, e.g. "Top of the South Floods"'
-            default: ''
-
-          - name: historic_survey_number
-            description: '(Optional) Survey Number associated with historical datasets, e.g. "SN8844"'
             default: ''
 
           - name: lifecycle
@@ -96,8 +77,7 @@ spec:
           - name: AWS_ROLE_CONFIG_PATH
             value: s3://linz-bucket-config/config.json
         args:
-          # TODO: confirm the command name and arguments against the geoprocessor-pointcloud release
-          - 'collection-from-items'
+          - 'pointcloud-collection-from-items'
           - '--uri'
           - '{{=sprig.trimSuffix("/", inputs.parameters.location)}}'
           - '--collection-id'
@@ -106,18 +86,10 @@ spec:
           - '{{inputs.parameters.linz_slug}}'
           - '--odr-url'
           - '{{=sprig.trim(inputs.parameters.odr_url)}}'
-          - '--category'
-          - '{{=sprig.trim(inputs.parameters.category)}}'
-          - '--domain'
-          - '{{=sprig.trim(inputs.parameters.domain)}}'
           - '--region'
           - '{{=sprig.trim(inputs.parameters.region)}}'
           - '--geographic-description'
           - '{{=sprig.trim(inputs.parameters.geographic_description)}}'
-          - '--event'
-          - '{{=sprig.trim(inputs.parameters.event)}}'
-          - '--historic-survey-number'
-          - '{{=sprig.trim(inputs.parameters.historic_survey_number)}}'
           - '--lifecycle'
           - '{{=sprig.trim(inputs.parameters.lifecycle)}}'
           - '--producer'
