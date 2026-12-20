@@ -118,11 +118,17 @@ spec:
         description: s3 URL or comma-separated list of s3 URLs allowing the workflow to write to a target(s)
         value: 's3://linz-bucket-config/config-write.elevation.json'
       - name: target_epsg
-        description: 'EPSG of the standardised output files'
+        description: 'EPSG used for the dataset path in stac-setup only. standardise-copc does not reproject to it.'
         value: '2193'
       - name: odr_url
-        description: '(Optional) If an existing dataset add the S3 path to the dataset here to load existing metadata e.g. "s3://nz-elevation/wellington/wellington_2013-2014/point-cloud/2193/"'
+        description: '(Optional) If an existing dataset add the S3 path to the dataset here to load existing metadata e.g. "s3://nz-elevation/wellington/wellington_2013-2014/pc/2193/"'
         value: ''
+      - name: delete_all_existing_items
+        description: 'Delete all existing items in the collection before adding new items. Only when re-supplying existing datasets.'
+        value: 'false'
+        enum:
+          - 'true'
+          - 'false'
       - name: category
         description: 'Geospatial category of the dataset'
         value: 'point-cloud'
@@ -142,9 +148,6 @@ spec:
         value: 'YYYY-MM-DD'
       - name: geographic_description
         description: '(Optional) Additional dataset description, to be used in the title in place of the Region, e.g. "Hamilton"'
-        value: ''
-      - name: historic_survey_number
-        description: '(Optional) Survey Number associated with historical datasets, e.g. "SN8844"'
         value: ''
       - name: target_bucket_name
         description: '(Optional) The ODR bucket name to publish to. Leave blank to derive from the domain.'
@@ -183,7 +186,7 @@ spec:
             'Woolpert',
           ]
       - name: producer_list
-        description: '(Optional) List of imagery producers, separated by semicolon (;). Has no effect unless a semicolon delimited list is entered.'
+        description: '(Optional) List of producers, separated by semicolon (;). Has no effect unless a semicolon delimited list is entered.'
         value: ''
       - name: licensor
         description: 'The licensor of the dataset, e.g. local or regional council, government agency, satellite provider'
@@ -294,7 +297,7 @@ spec:
             'Whangārei District Council',
           ]
       - name: licensor_list
-        description: '(Optional) List of imagery licensors, separated by semicolon (;). Has no effect unless a semicolon delimited list is entered.'
+        description: '(Optional) List of licensors, separated by semicolon (;). Has no effect unless a semicolon delimited list is entered.'
         value: ''
       - name: lifecycle
         description: 'The release lifecycle status of the dataset, e.g. "completed or "ongoing"'
@@ -359,8 +362,6 @@ spec:
                   value: '{{=sprig.trim(workflow.parameters.geographic_description)}}'
                 - name: geospatial_category
                   value: '{{=sprig.trim(workflow.parameters.category)}}'
-                - name: survey_id
-                  value: '{{=sprig.trim(workflow.parameters.historic_survey_number)}}'
                 - name: odr_url
                   value: '{{=sprig.trim(workflow.parameters.odr_url)}}'
                 - name: version_argo_tasks
@@ -430,6 +431,8 @@ spec:
                   value: '{{tasks.stac-setup.finishedAt}}'
                 - name: odr_url
                   value: '{{=sprig.trim(workflow.parameters.odr_url)}}'
+                - name: delete_all_existing_items
+                  value: '{{=sprig.trim(workflow.parameters.delete_all_existing_items)}}'
                 - name: region
                   value: '{{=sprig.trim(workflow.parameters.region)}}'
                 - name: geographic_description
