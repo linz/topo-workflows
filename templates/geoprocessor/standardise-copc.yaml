@@ -34,6 +34,18 @@ spec:
           - name: source_crs
             description: 'CRS of the source point clouds, e.g. "EPSG:2193+7839", from tile-index-validate'
 
+          - name: collection_id
+            description: 'Collection ID for the STAC items, from stac-setup'
+            default: ''
+
+          - name: start_datetime
+            description: 'Capture start date in format YYYY-MM-DD'
+            default: ''
+
+          - name: end_datetime
+            description: 'Capture end date in format YYYY-MM-DD'
+            default: ''
+
         artifacts:
           - name: group_data
             path: /tmp/input/
@@ -69,3 +81,9 @@ spec:
           - '{{inputs.parameters.target}}'
           - '--source-crs'
           - '{{=sprig.trim(inputs.parameters.source_crs)}}'
+          - '--collection-id'
+          - '{{inputs.parameters.collection_id}}'
+          - '--start-datetime'
+          - '{{=sprig.trim(inputs.parameters.start_datetime)}}'
+          - '--end-datetime'
+          - '{{=sprig.trim(inputs.parameters.end_datetime)}}'

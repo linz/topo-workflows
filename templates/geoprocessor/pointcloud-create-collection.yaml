@@ -1,0 +1,119 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/argoproj/argo-workflows/v4.1.7/api/jsonschema/schema.json
+
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  # Template uses container https://github.com/linz/geoprocessor/pkgs/container/geoprocessor%2Fpointcloud
+  # see https://github.com/linz/geoprocessor/tree/master/packages/geoprocessor-pointcloud
+  name: tpl-gp-pointcloud-create-collection
+  labels:
+    linz.govt.nz/category: pointcloud
+    linz.govt.nz/data-type: pointcloud
+spec:
+  templateDefaults:
+    container:
+      imagePullPolicy: Always
+      image: ''
+  entrypoint: main
+  templates:
+    - name: main
+      inputs:
+        parameters:
+          - name: version_geoprocessor_pointcloud
+            description: 'Specify a version of the geoprocessor/pointcloud image to use, e.g. "v11" or "latest"'
+            default: 'v11'
+
+          - name: collection_id
+            description: 'Collection ID of existing dataset, or else a generated collection ID'
+            default: ''
+
+          - name: linz_slug
+            description: 'Dataset identifying slug'
+            default: ''
+
+          - name: odr_url
+            description: '(Optional) If an existing dataset add the S3 path to the dataset here to load existing metadata'
+            default: ''
+
+          - name: delete_all_existing_items
+            description: 'Delete all existing items in the collection before adding new items'
+            default: 'false'
+            enum:
+              - 'true'
+              - 'false'
+
+          - name: location
+            description: 'Location for output files'
+            default: ''
+
+          - name: current_datetime
+            description: 'Current date and time of the workflow'
+            default: ''
+
+          - name: region
+            description: 'Region of the dataset'
+            default: ''
+
+          - name: geographic_description
+            description: '(Optional) Additional dataset description, to be used in the title in place of the Region, e.g. "Hamilton"'
+            default: ''
+
+          - name: lifecycle
+            description: 'The release lifecycle status of the dataset, e.g. "completed or "ongoing"'
+            default: ''
+
+          - name: producer
+            description: 'The producer of the source dataset, e.g. aerial survey company'
+            default: ''
+
+          - name: producer_list
+            description: '(Optional) List of producers, separated by semicolon (;). Has no effect unless a semicolon delimited list is entered.'
+            default: ''
+
+          - name: licensor
+            description: 'The licensor of the dataset, e.g. local or regional council, government agency'
+            default: ''
+
+          - name: licensor_list
+            description: '(Optional) List of licensors, separated by semicolon (;). Has no effect unless a semicolon delimited list is entered.'
+            default: ''
+
+      container:
+        image: '019359803926.dkr.ecr.ap-southeast-2.amazonaws.com/geoprocessor/pointcloud:{{=sprig.trim(inputs.parameters.version_geoprocessor_pointcloud)}}'
+        env:
+          - name: AWS_ROLE_CONFIG_PATH
+            value: s3://linz-bucket-config/config.json
+        args:
+          - 'pointcloud-collection-from-items'
+          - '--uri'
+          - '{{=sprig.trimSuffix("/", inputs.parameters.location)}}'
+          - '--collection-id'
+          - '{{inputs.parameters.collection_id}}'
+          - '--linz-slug'
+          - '{{inputs.parameters.linz_slug}}'
+          - '--odr-url'
+          - '{{=sprig.trim(inputs.parameters.odr_url)}}'
+          - '--delete-all-existing-items'
+          - '{{=sprig.trim(inputs.parameters.delete_all_existing_items)}}'
+          - '--region'
+          - '{{=sprig.trim(inputs.parameters.region)}}'
+          - '--geographic-description'
+          - '{{=sprig.trim(inputs.parameters.geographic_description)}}'
+          - '--lifecycle'
+          - '{{=sprig.trim(inputs.parameters.lifecycle)}}'
+          - '--producer'
+          - '{{inputs.parameters.producer}}'
+          - '--producer-list'
+          - '{{=sprig.trim(inputs.parameters.producer_list)}}'
+          - '--licensor'
+          - '{{inputs.parameters.licensor}}'
+          - '--licensor-list'
+          - '{{=sprig.trim(inputs.parameters.licensor_list)}}'
+          - '--concurrency'
+          - '25'
+          - '--current-datetime'
+          - '{{inputs.parameters.current_datetime}}'
+        resources:
+          requests:
+            memory: 7.8Gi
+            cpu: 15000m
