@@ -409,6 +409,12 @@ spec:
                   value: '{{=sprig.trim(workflow.parameters.start_datetime)}}'
                 - name: end_datetime
                   value: '{{=sprig.trim(workflow.parameters.end_datetime)}}'
+                - name: current_datetime
+                  value: '{{tasks.stac-setup.finishedAt}}'
+                - name: odr_url
+                  value: '{{=sprig.trim(workflow.parameters.odr_url)}}'
+                - name: domain
+                  value: '{{=sprig.trim(workflow.parameters.domain)}}'
               artifacts:
                 - name: group_data
                   from: '{{ tasks.group.outputs.artifacts.output }}'
