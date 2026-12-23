@@ -46,6 +46,21 @@ spec:
             description: 'Capture end date in format YYYY-MM-DD'
             default: ''
 
+          - name: current_datetime
+            description: 'Current date and time of the workflow'
+            default: ''
+
+          - name: odr_url
+            description: '(Optional) If an existing dataset add the S3 path to the dataset here to load existing metadata e.g. "s3://nz-elevation/wellington/wellington_2013-2014/pc/2193/"'
+            default: ''
+
+          - name: domain
+            description: 'domain of the dataset, e.g. "land", "coastal"'
+            default: 'land'
+            enum:
+              - 'land'
+              - 'coastal'
+
         artifacts:
           - name: group_data
             path: /tmp/input/
@@ -87,3 +102,9 @@ spec:
           - '{{=sprig.trim(inputs.parameters.start_datetime)}}'
           - '--end-datetime'
           - '{{=sprig.trim(inputs.parameters.end_datetime)}}'
+          - '--current-datetime'
+          - '{{inputs.parameters.current_datetime}}'
+          - '--odr-url'
+          - '{{=sprig.trim(inputs.parameters.odr_url)}}'
+          - '--domain'
+          - '{{=sprig.trim(inputs.parameters.domain)}}'
